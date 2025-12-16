@@ -1,5 +1,4 @@
 import { registerCommand, runCommand } from "./cli/commandActions.js";
-import { readConfig } from "./config/config.js";
 import { loginHandler } from "./handlers/loginHandler.js";
 import { registerHandler } from "./handlers/registerHandler.js";
 import { resetHandler } from "./handlers/resetHandler.js";
@@ -7,28 +6,33 @@ import { usersHandler } from "./handlers/usersHandler.js";
 import { CommandsRegistry } from "./types/types.js";
 
 async function main() {
-  const cmdsRegistry: CommandsRegistry = {};
+  const args = process.argv.slice(2);
 
-  registerCommand(cmdsRegistry, "login", loginHandler);
-  registerCommand(cmdsRegistry, "register", registerHandler);
-  registerCommand(cmdsRegistry, "reset", resetHandler);
-  registerCommand(cmdsRegistry, "users", usersHandler);
-
-  const cmd = process.argv[2];
-  const name = process.argv[3];
-
-  if (!cmd) {
-    console.log("Not enough arguments were provided!");
+  if (args.length < 1) {
+    console.log("usage: cli <command> [args...]");
     process.exit(1);
   }
 
+  const cmdName = args[0];
+  const cmdArgs = args.slice(1);
+  const commandsRegistry: CommandsRegistry = {};
+
+  registerCommand(commandsRegistry, "login", loginHandler);
+  registerCommand(commandsRegistry, "register", registerHandler);
+  registerCommand(commandsRegistry, "reset", resetHandler);
+  registerCommand(commandsRegistry, "users", usersHandler);
+
   try {
-    await runCommand(cmdsRegistry, cmd, name);
-  } catch (e) {
-    throw new Error("Unknow command!", e as Error);
+    await runCommand(commandsRegistry, cmdName, ...cmdArgs);
+  } catch (err) {
+    if (err instanceof Error) {
+      console.error(`Error running command ${cmdName}: ${err.message}`);
+    } else {
+      console.error(`Error running command ${cmdName}: ${err}`);
+    }
+    process.exit(1);
   }
 
-  const config = readConfig();
   process.exit(0);
 }
 

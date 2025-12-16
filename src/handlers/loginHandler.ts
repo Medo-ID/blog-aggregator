@@ -1,16 +1,17 @@
 import { setUser } from "../config/config.js";
 import { getUserByName } from "../db/queries/users.js";
 
-export async function loginHandler(cmdName: string, name: string) {
-  try {
-    const user = await getUserByName(name);
-    if (!user) {
-      console.log("You must be registered");
-      process.exit(1);
-    }
-    setUser(user.name);
-    console.log(`This name: ${user.name} has been set seccussfully!`);
-  } catch (e) {
-    throw new Error("Can't login user", e as Error);
+export async function loginHandler(cmdName: string, ...args: string[]) {
+  if (args.length !== 1) {
+    throw new Error(`Usage: ${cmdName} <name>`);
   }
+  const name = args[0];
+  const user = await getUserByName(name);
+
+  if (!user) {
+    throw new Error("User not exist. You need to register first!");
+  }
+
+  setUser(name);
+  console.log(`User switched!`);
 }

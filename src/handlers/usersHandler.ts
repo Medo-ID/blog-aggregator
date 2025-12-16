@@ -9,8 +9,8 @@ export async function usersHandler() {
     console.log(
       `${
         user.name === config.currentUserName
-          ? `${user.name} (current)`
-          : user.name
+          ? `* ${user.name} (current)`
+          : `* ${user.name}`
       }`
     );
   }
