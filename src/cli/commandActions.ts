@@ -1,4 +1,4 @@
-import { CommandHandler, CommandsRegistry } from "../types/types.js";
+import type { CommandHandler, CommandsRegistry } from "../types/types.ts";
 
 export function registerCommand(
   registry: CommandsRegistry,

@@ -1,9 +1,16 @@
-import { registerCommand, runCommand } from "./cli/commandActions.js";
-import { loginHandler } from "./handlers/loginHandler.js";
-import { registerHandler } from "./handlers/registerHandler.js";
-import { resetHandler } from "./handlers/resetHandler.js";
-import { usersHandler } from "./handlers/usersHandler.js";
-import { CommandsRegistry } from "./types/types.js";
+import type { CommandsRegistry } from "./types/types.ts";
+import { registerCommand, runCommand } from "./cli/commandActions.ts";
+import { login } from "./commands/login.ts";
+import { register } from "./commands/register.ts";
+import { reset } from "./commands/reset.ts";
+import { users } from "./commands/users.ts";
+import { agg } from "./commands/agg.ts";
+import { addFeed } from "./commands/addFeed.ts";
+import { feeds } from "./commands/feeds.ts";
+import { follow } from "./commands/follow.ts";
+import { following } from "./commands/following.ts";
+import { isLoggedIn } from "./middlewares/logged-in.ts";
+import { unfollow } from "./commands/unfollow.ts";
 
 async function main() {
   const args = process.argv.slice(2);
@@ -17,10 +24,16 @@ async function main() {
   const cmdArgs = args.slice(1);
   const commandsRegistry: CommandsRegistry = {};
 
-  registerCommand(commandsRegistry, "login", loginHandler);
-  registerCommand(commandsRegistry, "register", registerHandler);
-  registerCommand(commandsRegistry, "reset", resetHandler);
-  registerCommand(commandsRegistry, "users", usersHandler);
+  registerCommand(commandsRegistry, "login", login);
+  registerCommand(commandsRegistry, "register", register);
+  registerCommand(commandsRegistry, "reset", reset);
+  registerCommand(commandsRegistry, "users", users);
+  registerCommand(commandsRegistry, "agg", agg);
+  registerCommand(commandsRegistry, "addfeed", isLoggedIn(addFeed));
+  registerCommand(commandsRegistry, "feeds", feeds);
+  registerCommand(commandsRegistry, "follow", isLoggedIn(follow));
+  registerCommand(commandsRegistry, "following", isLoggedIn(following));
+  registerCommand(commandsRegistry, "unfollow", isLoggedIn(unfollow));
 
   try {
     await runCommand(commandsRegistry, cmdName, ...cmdArgs);

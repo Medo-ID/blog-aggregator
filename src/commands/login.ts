@@ -1,7 +1,7 @@
-import { setUser } from "../config/config.js";
-import { getUserByName } from "../db/queries/users.js";
+import { setUser } from "../config/config.ts";
+import { getUserByName } from "../db/queries/users.ts";
 
-export async function loginHandler(cmdName: string, ...args: string[]) {
+export async function login(cmdName: string, ...args: string[]) {
   if (args.length !== 1) {
     throw new Error(`Usage: ${cmdName} <name>`);
   }

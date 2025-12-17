@@ -5,8 +5,9 @@
   "main": "index.js",
   "scripts": {
     "start": "tsx ./src/index.ts",
-    "migrate": "npx drizzle-kit migrate",
-    "generate": "npx drizzle-kit generate"
+    "generate": "npx drizzle-kit generate",
+    "push": "npx drizzle-kit push",
+    "migrate": "npx drizzle-kit migrate"
   },
   "keywords": [],
   "author": "",
@@ -20,6 +21,7 @@
   },
   "dependencies": {
     "drizzle-orm": "^0.45.1",
+    "fast-xml-parser": "^5.3.3",
     "postgres": "^3.4.7"
   }
 }

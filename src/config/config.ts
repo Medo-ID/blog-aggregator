@@ -1,5 +1,5 @@
 import fs from "fs";
-import { Config } from "../types/types.js";
+import type { Config } from "../types/types.ts";
 
 export function setUser(userName: string) {
   const config = readConfig();

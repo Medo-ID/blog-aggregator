@@ -1,7 +1,7 @@
-import { readConfig } from "../config/config.js";
-import { getUsers } from "../db/queries/users.js";
+import { readConfig } from "../config/config.ts";
+import { getUsers } from "../db/queries/users.ts";
 
-export async function usersHandler() {
+export async function users() {
   const users = await getUsers();
   const config = readConfig();
 
