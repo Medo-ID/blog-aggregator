@@ -10,7 +10,7 @@ export async function unfollow(cmdName: string, user: User, ...args: string[]) {
   const feedURL = args[0];
   const feed = await getFeedByURL(feedURL);
   if (!feed) {
-    throw new Error(`Failed to create feed`);
+    throw new Error(`Feed not found for url: ${feedURL}`);
   }
 
   const result = await deleteFeedFollow(user.id, feed.id);

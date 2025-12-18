@@ -3,7 +3,7 @@ import { getUserByName } from "../db/queries/users.ts";
 
 export async function login(cmdName: string, ...args: string[]) {
   if (args.length !== 1) {
-    throw new Error(`Usage: ${cmdName} <name>`);
+    throw new Error(`usage => ${cmdName} <name>`);
   }
   const name = args[0];
   const user = await getUserByName(name);
@@ -12,6 +12,6 @@ export async function login(cmdName: string, ...args: string[]) {
     throw new Error("User not exist. You need to register first!");
   }
 
-  setUser(name);
+  setUser(user.name);
   console.log(`User switched!`);
 }

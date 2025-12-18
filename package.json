@@ -1,8 +1,11 @@
 {
   "name": "blog-aggregator",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "CLI that aggregate RSS bolgs",
+  "main": "index.ts",
+  "bin": {
+    "blogator": "./src/index.ts"
+  },
   "scripts": {
     "start": "tsx ./src/index.ts",
     "generate": "npx drizzle-kit generate",

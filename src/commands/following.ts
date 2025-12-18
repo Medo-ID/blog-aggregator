@@ -1,6 +1,4 @@
-import { readConfig } from "../config/config.ts";
 import { getFeedFollowsForUser } from "../db/queries/feedFollows.ts";
-import { getUserByName } from "../db/queries/users.ts";
 import type { User } from "../db/schema.ts";
 
 export async function following(_: string, user: User) {

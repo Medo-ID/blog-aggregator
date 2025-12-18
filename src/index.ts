@@ -17,7 +17,7 @@ async function main() {
   const args = process.argv.slice(2);
 
   if (args.length < 1) {
-    console.log("usage: cli <command> [args...]");
+    console.log("usage => cli <command> [args...]");
     process.exit(1);
   }
 

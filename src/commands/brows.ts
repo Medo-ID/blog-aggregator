@@ -11,17 +11,13 @@ export async function brows(cmdName: string, user: User, ...args: string[]) {
     }
   }
 
-  const latestPosts = await getPostsForUser(user.id, limit);
-  console.log(`Posts for you ${user.name} ...`);
-  for (const post of latestPosts) {
-    console.log(`* ID         : ${post.id}`);
-    console.log(`* Feed Name  : ${post.feedName}`);
-    console.log(`* URL        : ${post.url}`);
-    console.log(`* Title      : ${post.title}`);
-    console.log(`* Description: ${post.description}`);
-    console.log(`* Published  : ${post.publishedAt.toDateString()}`);
-    console.log(`* Created    : ${post.createdAt.toDateString()}`);
-    console.log(`* Updated    : ${post.updatedAt.toDateString()}`);
+  const posts = await getPostsForUser(user.id, limit);
+  console.log(`Found ${posts.length} posts for user ${user.name}`);
+  for (const post of posts) {
+    console.log(`${post.publishedAt} from ${post.feedName}`);
+    console.log(`--- ${post.title} ---`);
+    console.log(`    ${post.description}`);
+    console.log(`Link: ${post.url}`);
     console.log();
   }
 }

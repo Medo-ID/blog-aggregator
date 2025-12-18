@@ -3,7 +3,7 @@ import { createUser, getUserByName } from "../db/queries/users.ts";
 
 export async function register(cmdName: string, ...args: string[]) {
   if (args.length !== 1) {
-    throw new Error(`Usage: ${cmdName} <name>`);
+    throw new Error(`usage => ${cmdName} <name>`);
   }
 
   const name = args[0];

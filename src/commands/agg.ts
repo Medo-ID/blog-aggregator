@@ -9,19 +9,25 @@ export async function agg(cmdName: string, ...args: string[]) {
       `usage => ${cmdName} <time_between_reqs (e.g: 1s, 1m, 1h)>`
     );
   }
-  const timeBetweenReqs = args[0];
-  const time = parseDuration(timeBetweenReqs);
-  console.log(`Collecting feeds every ${formatDuration(time)}`);
+  const timeArg = args[0];
+  const timeBetweenRequests = parseDuration(timeArg);
+  if (!timeBetweenRequests) {
+    throw new Error(
+      `invalid duration: ${timeArg} — use format 1h 30m 15s or 3500ms`
+    );
+  }
+
+  console.log(`Collecting feeds every ${timeArg} ...`);
 
   await scrapeFeeds().catch((e: unknown) =>
-    console.error((e as Error).message)
+    console.error(`Error scraping feeds: ${(e as Error).message}`)
   );
 
   const intervalID = setInterval(async () => {
     await scrapeFeeds().catch((e: unknown) =>
-      console.error((e as Error).message)
+      console.error(`Error scraping feeds: ${(e as Error).message}`)
     );
-  }, time);
+  }, timeBetweenRequests);
 
   await new Promise<void>((resolve) => {
     process.on("SIGINT", () => {
@@ -52,20 +58,16 @@ async function scrapeFeeds() {
   }
 
   for (const item of feedItems.channel.item) {
+    console.log(`Found post: %s`, item.title);
     const post: NewPost = {
       url: item.link,
       title: item.title,
       description: item.description,
       publishedAt: new Date(item.pubDate),
     };
-    const res = await createPost(feed.id, post);
-    if (!res) {
-      console.log(`* Post title: ${item.title} has not been created!`);
-      continue;
-    } else {
-      console.log(`* Post title: ${item.title} has been created!`);
-    }
+    await createPost(feed.id, post);
   }
+  console.log(`Feed ${feed.name} collected, ${items.length} posts found`);
 }
 
 function parseDuration(durationStr: string) {
@@ -85,19 +87,4 @@ function parseDuration(durationStr: string) {
   };
 
   return duration * multipliers[unit];
-}
-
-function formatDuration(milliseconds: number): string {
-  const hours = Math.floor(milliseconds / (1000 * 60 * 60));
-  const minutes = Math.floor((milliseconds % (1000 * 60 * 60)) / (1000 * 60));
-  const seconds = Math.floor((milliseconds % (1000 * 60)) / 1000);
-  const ms = milliseconds % 1000;
-
-  const parts = [];
-  if (hours > 0) parts.push(`${hours}h`);
-  if (minutes > 0) parts.push(`${minutes}m`);
-  if (seconds > 0) parts.push(`${seconds}s`);
-  if (ms > 0 && parts.length === 0) parts.push(`${ms}ms`);
-
-  return parts.join("") || "0ms";
 }
