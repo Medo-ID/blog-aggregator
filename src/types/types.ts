@@ -33,3 +33,10 @@ export type UserCommandHandler = (
   user: User,
   ...args: string[]
 ) => Promise<void>;
+
+export type NewPost = {
+  url: string;
+  title: string;
+  description: string;
+  publishedAt: Date;
+};

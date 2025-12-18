@@ -11,6 +11,7 @@ import { follow } from "./commands/follow.ts";
 import { following } from "./commands/following.ts";
 import { isLoggedIn } from "./middlewares/logged-in.ts";
 import { unfollow } from "./commands/unfollow.ts";
+import { brows } from "./commands/brows.ts";
 
 async function main() {
   const args = process.argv.slice(2);
@@ -34,6 +35,7 @@ async function main() {
   registerCommand(commandsRegistry, "follow", isLoggedIn(follow));
   registerCommand(commandsRegistry, "following", isLoggedIn(following));
   registerCommand(commandsRegistry, "unfollow", isLoggedIn(unfollow));
+  registerCommand(commandsRegistry, "brows", isLoggedIn(brows));
 
   try {
     await runCommand(commandsRegistry, cmdName, ...cmdArgs);

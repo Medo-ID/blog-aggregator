@@ -19,6 +19,7 @@ export const feeds = pgTable("feeds", {
   userId: uuid("user_id")
     .references(() => users.id, { onDelete: "cascade" })
     .notNull(),
+  lastFetchedAt: timestamp("last_fetched_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at")
     .notNull()
@@ -30,20 +31,36 @@ export const feedFollows = pgTable(
   "feed_follows",
   {
     id: uuid("id").primaryKey().defaultRandom().notNull(),
-    createdAt: timestamp("created_at").notNull().defaultNow(),
-    updatedAt: timestamp("updated_at")
-      .notNull()
-      .defaultNow()
-      .$onUpdate(() => new Date()),
     userId: uuid("user_id")
       .references(() => users.id, { onDelete: "cascade" })
       .notNull(),
     feedId: uuid("feed_id")
       .notNull()
       .references(() => feeds.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at")
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
   },
   (t) => ({ unq: unique().on(t.userId, t.feedId) })
 );
+
+export const posts = pgTable("posts", {
+  id: uuid("id").primaryKey().defaultRandom().notNull(),
+  feedId: uuid("feed_id")
+    .references(() => feeds.id, { onDelete: "cascade" })
+    .notNull(),
+  title: text("title").notNull(),
+  url: text("url").notNull().unique(),
+  description: text("description").notNull(),
+  publishedAt: timestamp("published_at").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at")
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+});
 
 // Relations:
 export const userRelations = relations(users, ({ many }) => ({
@@ -57,14 +74,26 @@ export const feedRelations = relations(feeds, ({ one }) => ({
   }),
 }));
 
-export const feedFollowsRelations = relations(feedFollows, ({ many }) => ({
-  users: many(users),
-  feeds: many(feeds),
+export const feedFollowsRelations = relations(feedFollows, ({ one }) => ({
+  user: one(users, {
+    fields: [feedFollows.userId],
+    references: [users.id],
+  }),
+  feed: one(feeds, {
+    fields: [feedFollows.feedId],
+    references: [feeds.id],
+  }),
+}));
+
+export const postsRelations = relations(posts, ({ one }) => ({
+  feed: one(feeds, {
+    fields: [posts.feedId],
+    references: [feeds.id],
+  }),
 }));
 
 // Types:
 export type User = typeof users.$inferSelect;
 export type Feed = typeof feeds.$inferSelect;
 export type FeedFollow = typeof feedFollows.$inferSelect;
-
-export type InsertFeed = typeof feeds.$inferInsert;
+export type Post = typeof posts.$inferSelect;
